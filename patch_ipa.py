@@ -61,7 +61,7 @@ def main():
         root=tk.Tk();root.withdraw();selected=filedialog.askopenfilename(title='Select original BOZ v1.3.5 IPA',filetypes=[('iOS app','*.ipa')]);root.destroy()
         if not selected:return
         src=pathlib.Path(selected)
-    out=a.output or src.with_name('BOZ-v1.3.5-PS4-unsigned.ipa');patch_ipa(src,a.dylib,out)
+    out=a.output or src.with_name('BOZ-v1.3.5-PS4-Auto-v2.ipa');patch_ipa(src,a.dylib,out)
 if __name__=='__main__':
     try:main()
     except Exception as e:print('ERROR:',e,file=sys.stderr);sys.exit(1)

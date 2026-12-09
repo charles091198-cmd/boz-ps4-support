@@ -1,4 +1,4 @@
-name: Build BOZ PS4 controller bridge
+name: Build BOZ PS4 automatic controller v2
 on:
   workflow_dispatch:
   push:
@@ -21,6 +21,6 @@ jobs:
           cp patch_ipa.py output/
       - uses: actions/upload-artifact@v4
         with:
-          name: BOZ-PS4-patcher
+          name: BOZ-PS4-auto-v2-patcher
           path: output/
           if-no-files-found: error
