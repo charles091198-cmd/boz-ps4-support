@@ -1,0 +1,22 @@
+workflows:
+  boz-controller-v2:
+    name: BOZ PS4 Auto Controller V2
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    environment:
+      xcode: latest
+    scripts:
+      - name: Compile iOS ARM64 controller bridge
+        script: |
+          set -euo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p output
+          xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -isysroot "$SDK" -O2 -dynamiclib controller.c -framework Foundation -framework UIKit -framework GameController -lobjc -Wl,-install_name,@executable_path/Frameworks/BOZController.dylib -o output/BOZController.dylib
+          file output/BOZController.dylib
+          xcrun otool -L output/BOZController.dylib
+          xcrun otool -l output/BOZController.dylib | grep -A 5 LC_BUILD_VERSION
+          cp patch_ipa.py output/
+          python3 -m py_compile patch_ipa.py
+          (cd output && zip -j BOZ-PS4-auto-v2-patcher.zip BOZController.dylib patch_ipa.py)
+    artifacts:
+      - output/BOZ-PS4-auto-v2-patcher.zip
