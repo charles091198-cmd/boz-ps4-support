@@ -1,1 +1,19 @@
-# boz-ps4-support
+# Black Ops Zombies 1.3.5 — experimental DualShock 4 patch
+
+This is a source/build kit, not a finished IPA. The uploaded executable was inspected and has both ARMv7 and ARM64. The ARM64 slice has Marmalade MainView touch entry points; its Mach-O load command area has unused padding. The bridge calls those entry points using synthetic touch objects with stable identities, without synthesizing system-wide touch events. It polls Apple's Game Controller framework on the main run loop. It does not replace maps, graphics, music, game code or menus. Only the ARM64 load commands and an added dylib are changed in the output. The original is preserved. It is for personal use with the exact original file; no original game content is included here.
+
+## Build on GitHub (no Mac required)
+1. Create a new private repository. Extract this ZIP. Upload controller.c and patch_ipa.py to the repository root.
+2. In the repo, Add file > Create new file, enter `.github/workflows/build.yml`. Paste the contents of the included build.yml and commit. (The ZIP contains this file in the .github/workflows directory and a duplicate at the root for easy access.)
+3. Actions > Build BOZ PS4 controller bridge > latest run. Alternatively Run workflow. Download the BOZ-PS4-patcher artifact from a successful run.
+4. Extract that artifact into a folder on Windows. Install Python 3 from python.org if needed. From that folder, run `py patch_ipa.py` and select the exact original IPA in the file picker. Alternatively `py patch_ipa.py "C:\path\to\original.ipa"`. A new `BOZ-v1.3.5-PS4-unsigned.ipa` is created beside the original. It requires re-signing; install through SideStore as usual. Keep your original and back up saves first; installing as a different signed bundle ID may create a separate save container. A signing slot may be needed.
+
+## Controller setup
+1. Pair DualShock 4 in Settings > Bluetooth (hold PS + Share until flashing). Start the patched game. The original game must already run on your iPhone.
+2. Enter a map, select touch joystick + swipe-to-look controls if available. The PS4 connected banner should appear. Hold Share first, then Options to begin mapping. Release both.
+3. Follow the overlay prompts: tap the center of the movement joystick, tap an empty right-side area for camera swipes, then tap the HUD controls requested. D-pad right skips a missing action. Movement and look are required. The overlay should say ready when complete. Mapping persists locally. Share + Options remaps; pressing the combination during mapping cancels.
+4. Left stick move, right stick look, R2 fire, L2 aim, Square reload, Cross interact, Triangle switch, Circle crouch, R1 grenade, R3 knife, L3 sprint, Options pause. Actual supported actions depend on the original game HUD. If a control combines reload and interact, map both buttons to the same location. Menus still use touch.
+
+## Verification and limitations
+- Verified locally: exact executable hash, ARM64 architecture, no GameController load dependency in original, identified touch methods and their machine code, ARM64 controller object cross-compiles, load-command insertion is bounded by zero padding and preserves all other executable bytes.
+- Not verified: Xcode linking on GitHub, app signing, actual device launch, controller discovery, in-game aiming behavior, calibration, or performance. The local linker cannot target Apple platforms, so there is no dylib or modified IPA in this kit. This is a first experimental build, not guaranteed to work. Aiming uses repeated swipe motion with fixed initial sensitivity/dead zone. Touch mapping may need changes for the original game UI, view rotation or input handling. If startup crashes, restore the original; if mapping fails send the exact behavior or screen recording. No jailbreak or JIT is intentionally required for this native ARM64 approach.
