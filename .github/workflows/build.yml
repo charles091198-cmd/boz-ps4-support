@@ -1,0 +1,26 @@
+name: Build BOZ PS4 controller bridge
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iOS ARM64 controller dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p output
+          xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -isysroot "$SDK" -O2 -dynamiclib controller.c -framework Foundation -framework UIKit -framework GameController -lobjc -Wl,-install_name,@executable_path/Frameworks/BOZController.dylib -o output/BOZController.dylib
+          file output/BOZController.dylib
+          xcrun otool -L output/BOZController.dylib
+          xcrun otool -l output/BOZController.dylib | grep -A 5 LC_BUILD_VERSION
+          cp patch_ipa.py output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BOZ-PS4-patcher
+          path: output/
+          if-no-files-found: error
